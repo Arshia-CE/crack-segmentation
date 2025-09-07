@@ -59,6 +59,7 @@ def train(
     train_loader: DataLoader,
     val_loader: DataLoader,
     epochs: int = 40,
+    model = None,
     lr: float = 1e-3,
     bce_w: float = 0.5,
     dice_w: float = 0.5,
@@ -66,7 +67,10 @@ def train(
     device: str = None,
 ):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-    model = CrackSegNet(base_ch=32).to(device)
+    if model is None:
+        model = CrackSegNet(base_ch=32).to(device)
+    else:
+        model = model.to(device)
 
     criterion = BCEDiceLoss(bce_weight=bce_w, dice_weight=dice_w)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
